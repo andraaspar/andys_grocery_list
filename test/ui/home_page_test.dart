@@ -154,7 +154,7 @@ void main() {
     expect(hasFocus(tester, itemField('b')), isTrue);
   });
 
-  testWidgets('Enter on an empty item starts a new list and focuses its name', (
+  testWidgets('Enter on an empty item starts a new list and focuses its item', (
     tester,
   ) async {
     final doc = await pump(tester, '# L\n- [ ] a\n- [ ] \n- [ ] b\n');
@@ -162,10 +162,24 @@ void main() {
     await imeUpdate(tester, '\n|');
 
     expect(serialized(doc), '# L\n- [ ] a\n\n# \n- [ ] b\n');
-    final name = nameField('');
-    expect(hasFocus(tester, name), isTrue);
+    expect(hasFocus(tester, itemField('b')), isTrue);
     expect(
-      controllerOf(tester, name).modelSelection,
+      controllerOf(tester, itemField('b')).modelSelection,
+      const TextSelection.collapsed(offset: 0),
+    );
+  });
+
+  testWidgets('Enter at the start below an empty item starts a new list', (
+    tester,
+  ) async {
+    final doc = await pump(tester, '# L\n- [ ] a\n- [ ] \n- [ ] b\n');
+    await focusItem(tester, 'b', 0);
+    await imeUpdate(tester, '\n|b');
+
+    expect(serialized(doc), '# L\n- [ ] a\n\n# \n- [ ] b\n');
+    expect(hasFocus(tester, itemField('b')), isTrue);
+    expect(
+      controllerOf(tester, itemField('b')).modelSelection,
       const TextSelection.collapsed(offset: 0),
     );
   });
