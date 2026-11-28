@@ -140,6 +140,11 @@ OpResult enter(TodoDocument doc, String itemId, int offset) {
 
   final items = [...list.items];
   if (offset <= 0) {
+    // At the start, with an empty item right above: a second blank line
+    // would follow, so start a new list from this item instead.
+    if (loc.itemIndex > 0 && items[loc.itemIndex - 1].text.isEmpty) {
+      return _newListFromEmptyItem(doc, loc.listIndex, loc.itemIndex - 1);
+    }
     // At the start: insert an empty NEW item above; keep focus here.
     items.insert(loc.itemIndex, TodoItem());
     return OpResult(
@@ -159,7 +164,9 @@ OpResult enter(TodoDocument doc, String itemId, int offset) {
   );
 }
 
-/// Enter on an empty item: the items below move into a new list.
+/// Enter on an empty item: the empty item goes away and the items below
+/// move into a new list. The cursor goes to the start of the new list's
+/// first item.
 OpResult _newListFromEmptyItem(TodoDocument doc, int listIndex, int itemIndex) {
   final list = doc.lists[listIndex];
   final above = list.items.sublist(0, itemIndex);
@@ -168,10 +175,9 @@ OpResult _newListFromEmptyItem(TodoDocument doc, int listIndex, int itemIndex) {
   final lists = [...doc.lists]
     ..[listIndex] = list.copyWith(items: above)
     ..insert(listIndex + 1, newList);
-  return OpResult(
-    normalize(TodoDocument(lists)),
-    CursorTarget.listName(newList.id, 0, defaultNewListName.length),
-  );
+  final result = normalize(TodoDocument(lists));
+  final first = result.lists[listIndex + 1].items.first;
+  return OpResult(result, CursorTarget.item(first.id, 0));
 }
 
 // ---------------------------------------------------------------------------

@@ -40,13 +40,41 @@ void main() {
       final d = doc('# A\n- [ ] a\n- [ ] \n- [ ] b\n- [ ] c\n');
       final r = enter(d, idAt(d, 0, 1), 0);
       expect(md(r.doc), '# A\n- [ ] a\n\n# \n- [ ] b\n- [ ] c\n');
-      expect(r.cursor, CursorTarget.listName(r.doc.lists[1].id, 0, 0));
+      expect(r.cursor, CursorTarget.item(idAt(r.doc, 1, 0), 0));
+    });
+
+    test('at the start, below an empty item, creates a new list', () {
+      final d = doc('# A\n- [ ] a\n- [ ] \n- [x] b\n- [ ] c\n');
+      final id = idAt(d, 0, 2);
+      final r = enter(d, id, 0);
+      expect(md(r.doc), '# A\n- [ ] a\n\n# \n- [x] b\n- [ ] c\n');
+      expect(r.cursor, CursorTarget.item(id, 0));
+    });
+
+    test('at the start, below an empty first item, creates a new list', () {
+      final d = doc('# A\n- [ ] \n- [ ] b\n');
+      final id = idAt(d, 0, 1);
+      final r = enter(d, id, 0);
+      expect(md(r.doc), '# A\n- [ ] \n\n# \n- [ ] b\n');
+      expect(r.cursor, CursorTarget.item(id, 0));
+      expectInvariants(r.doc);
+    });
+
+    test('pressed twice at the start of an item creates a new list', () {
+      final d = doc('# A\n- [ ] a\n- [ ] b\n');
+      final id = idAt(d, 0, 1);
+      final once = enter(d, id, 0);
+      expect(md(once.doc), '# A\n- [ ] a\n- [ ] \n- [ ] b\n');
+      final twice = enter(once.doc, id, 0);
+      expect(md(twice.doc), '# A\n- [ ] a\n\n# \n- [ ] b\n');
+      expect(twice.cursor, CursorTarget.item(id, 0));
     });
 
     test('on the only (empty) item of a list', () {
       final d = doc('# A\n- [ ] \n\n# B\n- [ ] b\n');
       final r = enter(d, idAt(d, 0, 0), 0);
       expect(md(r.doc), '# A\n- [ ] \n\n# \n- [ ] \n\n# B\n- [ ] b\n');
+      expect(r.cursor, CursorTarget.item(idAt(r.doc, 1, 0), 0));
       expectInvariants(r.doc);
     });
   });

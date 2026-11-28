@@ -24,8 +24,8 @@ foreground and every few seconds while it is open.
   ```
 
 - **Three item states** – tap a box to cycle *new → done → failed*.
-- **Quick entry** – Enter adds an item, Enter on an empty item starts a new
-  list, Backspace at the start of an item joins it to the one above, and in
+- **Quick entry** – Enter adds an item, Enter on an empty item (or at the
+  start of an item below an empty one) starts a new list, Backspace at the start of an item joins it to the one above, and in
   an empty list name joins the list up. Pasting several lines adds many
   items at once.
 - **Counts and prices** – the + button counts items up (`Milk` →

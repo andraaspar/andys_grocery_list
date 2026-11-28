@@ -106,7 +106,8 @@ class _UsageHelpState extends State<UsageHelp> {
                   Icons.keyboard_return,
                   const TextSpan(
                     text:
-                        'Enter adds an item. Enter on an empty item starts a new '
+                        'Enter adds an item. Enter on an empty item, or at the '
+                        'start of an item below an empty one, starts a new '
                         'list.',
                   ),
                 ),
