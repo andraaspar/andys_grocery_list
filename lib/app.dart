@@ -293,16 +293,23 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       darkTheme: buildTheme(Brightness.dark, spacing: spacing),
       themeMode: (_settingsController?.colorMode ?? ColorMode.system).themeMode,
       builder: (context, child) {
-        final media = MediaQuery.of(context);
-        final textScaler = ScaledTextScaler(media.textScaler, fontSize.factor);
+        // Only the text scaler is depended on here. The whole MediaQuery,
+        // whose keyboard insets change on every frame of its animation, is
+        // read by the Builder below, so only that rebuilds on those frames.
+        final textScaler = ScaledTextScaler(
+          MediaQuery.textScalerOf(context),
+          fontSize.factor,
+        );
         final theme = Theme.of(context);
-        return MediaQuery(
-          data: media.copyWith(textScaler: textScaler),
-          child: Theme(
-            data: scaleAppBar(theme, textScaler),
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: navigationBarStyle(theme.brightness),
-              child: child!,
+        return Theme(
+          data: scaleAppBar(theme, textScaler),
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: navigationBarStyle(theme.brightness),
+            child: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                child: child!,
+              ),
             ),
           ),
         );

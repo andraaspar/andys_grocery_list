@@ -254,10 +254,29 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) _saveAnchor();
   }
 
+  /// Whether the keyboard is open. Kept here, and changed only when it
+  /// opens or closes, rather than read from the [MediaQuery] in [build]:
+  /// the keyboard's insets change on every frame of its animation, and
+  /// depending on them would rebuild the page, and every visible row, on
+  /// each of those frames.
+  bool _keyboardOpen = false;
+
+  bool _readKeyboardOpen() => View.of(context).viewInsets.bottom > 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _keyboardOpen = _readKeyboardOpen();
+  }
+
   /// The keyboard opening or the phone rotating shrinks the viewport, which
   /// can hide the focused row. Once the size settles, it is brought back.
   @override
   void didChangeMetrics() {
+    final keyboardOpen = _readKeyboardOpen();
+    if (keyboardOpen != _keyboardOpen) {
+      setState(() => _keyboardOpen = keyboardOpen);
+    }
     _revealTimer?.cancel();
     _revealTimer = Timer(const Duration(milliseconds: 150), _revealFocusedRow);
   }
@@ -1100,9 +1119,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // Read here, above the Scaffold, which takes the keyboard's height out
-    // of its body's MediaQuery.
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return PopScope(
       // Back leaves selection, reorder or editing mode instead of the app.
       canPop: !_selection.active && !_reordering && !_editing,
@@ -1121,7 +1137,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         bottomNavigationBar: const NavigationBarBacking(),
         // Hidden in the other modes, and above the keyboard, where it
         // would cover the rows being edited.
-        floatingActionButton: _selection.active || _reordering || keyboardOpen
+        floatingActionButton: _selection.active || _reordering || _keyboardOpen
             ? null
             : _buildModeButton(),
         body: NotificationListener<ScrollEndNotification>(
