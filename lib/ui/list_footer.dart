@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'display_options.dart';
 
 /// The total line after a list's last item (plan §4).
@@ -27,7 +28,7 @@ class ListFooter extends StatelessWidget {
         metrics.textPadding,
       ),
       child: Text(
-        'Total: $total',
+        context.l10n.total(total),
         style: style,
         maxLines: 1,
         softWrap: false,

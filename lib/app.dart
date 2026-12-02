@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'app_name.dart';
+import 'l10n/l10n.dart';
 import 'state/document_controller.dart';
 import 'state/settings_controller.dart';
 import 'storage/saf_storage.dart';
@@ -38,6 +39,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   String? _error;
 
   DocumentStorage get _storage => widget.storage;
+
+  /// The language the app is shown in, from the phone's languages.
+  Locale get _uiLocale =>
+      appLocale(WidgetsBinding.instance.platformDispatcher.locales);
+
+  /// The app's texts, for messages made outside the widget tree.
+  AppLocalizations get _l10n => appStrings(_uiLocale);
 
   @override
   void initState() {
@@ -93,8 +101,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       doc = await DocumentController.open(_storage, uri, locale: _locale);
     } catch (e) {
       return e is _AccessLost || _isPermissionError(e)
-          ? 'Access to the file was lost. Please open it again.'
-          : 'Could not open the file.';
+          ? _l10n.errorAccessLost
+          : _l10n.errorCannotOpen;
     }
     if (!mounted) {
       doc.dispose();
@@ -136,7 +144,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     try {
       uri = await picker();
     } on PlatformException catch (e) {
-      return (changed: false, error: e.message ?? 'Could not pick a file.');
+      return (
+        changed: false,
+        error: e.code == 'busy' ? _l10n.errorPickerBusy : _l10n.errorCannotPick,
+      );
     }
     if (uri == null) return (changed: false, error: null);
     final error = await _openUri(uri);
@@ -206,7 +217,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   FileActions get _fileActions => FileActions(
     openFile: () => _pick(_storage.openDocument),
-    createFile: () => _pick(() => _storage.createDocument('todo.md')),
+    createFile: () => _pick(() => _storage.createDocument(_l10n.newFileName)),
     recentFiles: _recentFiles,
     openRecentFile: _openRecentFile,
     removeRecentFile: _removeRecentFile,
@@ -241,21 +252,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _navigator.currentState?.popUntil((r) => r.isFirst);
       setState(() {
         _document = null;
-        _error = 'Access to the file was lost. Please open it again.';
+        _error = _l10n.errorAccessLost;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) => doc?.dispose());
       return;
     }
-    showMessage(
-      _messenger.currentState,
-      'Could not access the file: ${_message(e)}',
-    );
+    showMessage(_messenger.currentState, _l10n.errorFileAccess(_message(e)));
   }
 
   String _message(Object e) =>
       e is PlatformException ? (e.message ?? e.code) : '$e';
 
-  /// The app name follows the system language, so rebuild when it changes.
+  /// The app's language follows the system's, so rebuild when it changes.
   /// Numbers follow it too, unless a locale is chosen in Settings.
   @override
   void didChangeLocales(List<Locale>? locales) {
@@ -288,7 +296,15 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     return MaterialApp(
       scaffoldMessengerKey: _messenger,
       navigatorKey: _navigator,
-      onGenerateTitle: (_) => appName(),
+      onGenerateTitle: (context) => context.l10n.appName,
+      locale: _uiLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: buildTheme(Brightness.light, spacing: spacing),
       darkTheme: buildTheme(Brightness.dark, spacing: spacing),
       themeMode: (_settingsController?.colorMode ?? ColorMode.system).themeMode,
@@ -328,7 +344,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         error: _error,
         onOpen: () => _pickFromWelcome(_storage.openDocument),
         onCreate: () =>
-            _pickFromWelcome(() => _storage.createDocument('todo.md')),
+            _pickFromWelcome(() => _storage.createDocument(_l10n.newFileName)),
       );
     }
     return HomePage(

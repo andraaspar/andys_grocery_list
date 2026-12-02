@@ -189,13 +189,13 @@ void main() {
   ) async {
     await pump(tester, '# \n- [ ] \n- [ ] Milk\n');
     expect(find.text('Your brand new list'), findsOneWidget);
-    expect(find.text(ItemRow.placeholder), findsOneWidget);
+    expect(find.text('Something'), findsOneWidget);
     expect(find.text('How to use'), findsOneWidget);
 
     await focusItem(tester, '', 0);
     await imeUpdate(tester, 'E|');
     await tester.pump();
-    expect(find.text(ItemRow.placeholder), findsNothing);
+    expect(find.text('Something'), findsNothing);
   });
 
   testWidgets('the help collapses and expands', (tester) async {
@@ -1174,7 +1174,7 @@ void selectionTests() {
   testWidgets('the unnamed list placeholder is greyed', (tester) async {
     await pump(tester, '- [ ] a\n');
     final context = tester.element(find.byType(HomePage));
-    final text = tester.widget<Text>(find.text(ListHeader.placeholder));
+    final text = tester.widget<Text>(find.text('Your brand new list'));
     expect(text.style!.color, Theme.of(context).hintColor);
     expect(text.style!.fontWeight, FontWeight.bold);
   });

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../app_name.dart';
+import '../l10n/l10n.dart';
 import 'tiles_logo.dart';
 
 /// Shown on first launch, or when the file can no longer be opened (plan §8).
@@ -39,6 +39,7 @@ class _WelcomePageState extends State<WelcomePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -52,14 +53,13 @@ class _WelcomePageState extends State<WelcomePage> {
                   const Center(child: TilesLogo()),
                   const SizedBox(height: 16),
                   Text(
-                    appName(),
+                    l10n.appName,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Your lists are kept in one Markdown file. Put it in a '
-                    'synced folder to share it between devices.',
+                    l10n.welcomeIntro,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -77,13 +77,13 @@ class _WelcomePageState extends State<WelcomePage> {
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _run(widget.onOpen),
                     icon: const Icon(Icons.file_open_outlined),
-                    label: const Text('Open existing file'),
+                    label: Text(l10n.openExistingFile),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _run(widget.onCreate),
                     icon: const Icon(Icons.note_add_outlined),
-                    label: const Text('Create new file'),
+                    label: Text(l10n.createNewFile),
                   ),
                 ],
               ),

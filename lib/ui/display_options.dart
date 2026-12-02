@@ -2,15 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// How much room the list rows get, chosen in Settings.
 enum Spacing {
-  dense('Dense', 4),
-  comfortable('Comfortable', 8),
-  roomy('Roomy', 12);
+  dense(4),
+  comfortable(8),
+  roomy(12);
 
-  const Spacing(this.label, this.textPadding);
+  const Spacing(this.textPadding);
 
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    dense => l10n.spacingDense,
+    comfortable => l10n.spacingComfortable,
+    roomy => l10n.spacingRoomy,
+  };
 
   /// The space above and below an item's text.
   final double textPadding;
@@ -22,15 +28,21 @@ enum Spacing {
 /// The text size, chosen in Settings. It multiplies the phone's own text
 /// size. [small] is the size of Flutter's standard text styles.
 enum FontSize {
-  small('Small', 1.0),
-  normal('Normal', 1.15),
-  large('Large', 1.3),
-  larger('Larger', 1.5);
+  small(1.0),
+  normal(1.15),
+  large(1.3),
+  larger(1.5);
 
-  const FontSize(this.label, this.factor);
+  const FontSize(this.factor);
 
-  final String label;
   final double factor;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    small => l10n.fontSizeSmall,
+    normal => l10n.fontSizeNormal,
+    large => l10n.fontSizeLarge,
+    larger => l10n.fontSizeLarger,
+  };
 
   static FontSize fromName(String? name) =>
       values.firstWhere((v) => v.name == name, orElse: () => normal);
@@ -38,14 +50,19 @@ enum FontSize {
 
 /// Light or dark colours, chosen in Settings.
 enum ColorMode {
-  system('Same as phone', ThemeMode.system),
-  light('Light', ThemeMode.light),
-  dark('Dark', ThemeMode.dark);
+  system(ThemeMode.system),
+  light(ThemeMode.light),
+  dark(ThemeMode.dark);
 
-  const ColorMode(this.label, this.themeMode);
+  const ColorMode(this.themeMode);
 
-  final String label;
   final ThemeMode themeMode;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    system => l10n.sameAsPhone,
+    light => l10n.colorsLight,
+    dark => l10n.colorsDark,
+  };
 
   static ColorMode fromName(String? name) =>
       values.firstWhere((v) => v.name == name, orElse: () => system);

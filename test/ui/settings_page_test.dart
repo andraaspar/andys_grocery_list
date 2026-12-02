@@ -26,8 +26,29 @@ void main() {
     expect(locales, containsAll(['en_US', 'de', 'de_CH', 'hu', 'fr']));
     expect(locales, isNot(contains('ar_EG')));
     expect(locales, isNot(contains('iw')));
-    final names = locales.map(localeDisplayName).toList();
+    final names = locales.map((l) => localeSortKey(localeDisplayName(l)));
     expect(names, orderedEquals([...names]..sort()));
+  });
+
+  test('in Hungarian, selectableLocales sort accented names in place', () {
+    final names = [
+      for (final l in selectableLocales('hu')) localeDisplayName(l, 'hu'),
+    ];
+    final keys = names.map(localeSortKey).toList();
+    expect(keys, orderedEquals([...keys]..sort()));
+    // Accented initials among the plain ones, not after Z.
+    expect(names.indexOf('Észt'), lessThan(names.indexOf('Finn')));
+    expect(names.indexOf('Örmény'), lessThan(names.indexOf('Portugál')));
+  });
+
+  test('localeDisplayName in Hungarian', () {
+    expect(localeDisplayName('de', 'hu'), 'Német');
+    expect(localeDisplayName('de_CH', 'hu'), 'Német (Svájc)');
+    expect(localeDisplayName('hu_HU', 'hu'), 'Magyar (Magyarország)');
+    expect(localeDisplayName('sr_Latn', 'hu'), 'Szerb (latin)');
+    expect(localeDisplayName('xx_QQ', 'hu'), 'xx (QQ)');
+    // Other languages get English names.
+    expect(localeDisplayName('de_CH', 'fr'), 'German (Switzerland)');
   });
 
   test('localeDisplayName is readable', () {

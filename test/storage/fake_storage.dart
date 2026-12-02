@@ -30,8 +30,12 @@ class FakeStorage implements DocumentStorage {
   @override
   Future<String?> openDocument() async => nextOpen;
 
+  /// The name the app last suggested for a new file.
+  String? createdName;
+
   @override
   Future<String?> createDocument(String name) async {
+    createdName = name;
     final uri = nextCreate;
     if (uri != null) externalWrite(uri, '');
     return uri;

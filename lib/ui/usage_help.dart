@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../model/todo_document.dart';
 import 'item_row.dart';
 import 'theme.dart';
@@ -38,6 +39,7 @@ class _UsageHelpState extends State<UsageHelp> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final color = theme.colorScheme.onSurfaceVariant;
     final style = theme.textTheme.bodyMedium!.copyWith(color: color);
     final states = StateColors.of(context);
@@ -63,29 +65,26 @@ class _UsageHelpState extends State<UsageHelp> {
       ),
     );
 
-    // The states in order, after [lead] and before [tail].
-    InlineSpan cycle(String lead, String tail) => TextSpan(
+    // "[lead] ☐ new → ☑ done → ☒ failed.[tail]", the states with their icons.
+    InlineSpan cycle(String lead, [String? tail]) => TextSpan(
       children: [
-        TextSpan(text: lead),
+        TextSpan(text: '$lead '),
         stateIcon(ItemState.newItem, null),
-        const TextSpan(text: ' new → '),
+        TextSpan(text: ' ${l10n.helpStateNew} → '),
         stateIcon(ItemState.done, states.done),
-        const TextSpan(text: ' done → '),
+        TextSpan(text: ' ${l10n.helpStateDone} → '),
         stateIcon(ItemState.failed, states.failed),
-        TextSpan(text: tail),
+        TextSpan(
+          text: ' ${l10n.helpStateFailed}.${tail == null ? '' : ' $tail'}',
+        ),
       ],
     );
 
+    InlineSpan text(String text) => TextSpan(text: text);
+
     final viewTips = [
-      tip(Icons.touch_app_outlined, cycle('Tap an item: ', ' failed.')),
-      tip(
-        Icons.lock_open,
-        const TextSpan(
-          text:
-              'View mode keeps the lists safe from changes. Tap the lock at '
-              'the bottom right to edit them again.',
-        ),
-      ),
+      tip(Icons.touch_app_outlined, cycle(l10n.helpTapItem)),
+      tip(Icons.lock_open, text(l10n.helpViewMode)),
     ];
 
     final tips = Padding(
@@ -97,72 +96,16 @@ class _UsageHelpState extends State<UsageHelp> {
             : [
                 tip(
                   Icons.touch_app_outlined,
-                  cycle(
-                    'Tap a box: ',
-                    ' failed. Long-press an item to select it.',
-                  ),
+                  cycle(l10n.helpTapBox, l10n.helpLongPress),
                 ),
-                tip(
-                  Icons.keyboard_return,
-                  const TextSpan(
-                    text:
-                        'Enter adds an item. Enter on an empty item, or at the '
-                        'start of an item below an empty one, starts a new '
-                        'list.',
-                  ),
-                ),
-                tip(
-                  Icons.backspace_outlined,
-                  const TextSpan(
-                    text:
-                        'Backspace at the start of an item joins it to the one '
-                        'above, or the list to the list above. In an empty '
-                        'list name, it joins the list up, or removes it if it '
-                        'has no items.',
-                  ),
-                ),
-                tip(
-                  Icons.add,
-                  const TextSpan(text: 'Counts up: Milk → 2x Milk.'),
-                ),
-                tip(
-                  Icons.sell_outlined,
-                  const TextSpan(
-                    text:
-                        'End an item with a price, like Milk 1.29. Done items add '
-                        'up to the total.',
-                  ),
-                ),
-                tip(
-                  Icons.content_paste,
-                  const TextSpan(
-                    text: 'Paste several lines to add many items at once.',
-                  ),
-                ),
-                tip(
-                  Icons.swap_vert,
-                  const TextSpan(
-                    text:
-                        'Tap ⇅ at the top to move items and lists: drag the ≡ '
-                        'handle, or long-press a row.',
-                  ),
-                ),
-                tip(
-                  Icons.lock_outline,
-                  const TextSpan(
-                    text:
-                        'The lock at the bottom right switches to view mode: '
-                        'tap anywhere on an item to change its state, and nothing '
-                        'gets edited or deleted by accident.',
-                  ),
-                ),
-                tip(
-                  Icons.more_horiz,
-                  const TextSpan(
-                    text:
-                        'Next to a list name: reset, copy or delete the list.',
-                  ),
-                ),
+                tip(Icons.keyboard_return, text(l10n.helpEnter)),
+                tip(Icons.backspace_outlined, text(l10n.helpBackspace)),
+                tip(Icons.add, text(l10n.helpCountsUp)),
+                tip(Icons.sell_outlined, text(l10n.helpPrice)),
+                tip(Icons.content_paste, text(l10n.helpPaste)),
+                tip(Icons.swap_vert, text(l10n.helpReorder)),
+                tip(Icons.lock_outline, text(l10n.helpLock)),
+                tip(Icons.more_horiz, text(l10n.helpListMenu)),
               ],
       ),
     );
@@ -180,7 +123,7 @@ class _UsageHelpState extends State<UsageHelp> {
               TextButton.icon(
                 onPressed: _toggle,
                 icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
-                label: const Text('How to use'),
+                label: Text(l10n.howToUse),
               ),
               AnimatedSize(
                 duration: _duration,

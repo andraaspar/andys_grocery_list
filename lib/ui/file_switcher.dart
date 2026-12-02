@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'snackbars.dart';
 
 /// What happened when the user tried to change the file.
@@ -105,6 +106,7 @@ class _ChangeFileSheetState extends State<_ChangeFileSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return SafeArea(
       child: ConstrainedBox(
         // Long recent lists scroll instead of covering the whole screen.
@@ -116,19 +118,22 @@ class _ChangeFileSheetState extends State<_ChangeFileSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.file_open_outlined),
-              title: const Text('Open existing file'),
+              title: Text(l10n.openExistingFile),
               onTap: () => Navigator.pop(context, const _OpenFile()),
             ),
             ListTile(
               leading: const Icon(Icons.note_add_outlined),
-              title: const Text('Create new file'),
+              title: Text(l10n.createNewFile),
               onTap: () => Navigator.pop(context, const _CreateFile()),
             ),
             if (_recent.isNotEmpty) ...[
               const Divider(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text('Recent files', style: theme.textTheme.titleSmall),
+                child: Text(
+                  l10n.recentFiles,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
               for (final file in _recent)
                 ListTile(
@@ -137,7 +142,7 @@ class _ChangeFileSheetState extends State<_ChangeFileSheet> {
                   title: Text(file.name),
                   trailing: IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Remove from recent files',
+                    tooltip: l10n.removeFromRecentFiles,
                     onPressed: () {
                       setState(() => _recent.remove(file));
                       widget.onRemove(file.uri);

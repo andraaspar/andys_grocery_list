@@ -67,15 +67,17 @@ class SettingsController extends ChangeNotifier {
 }
 
 /// The locales `intl` has number symbols for, sorted by their readable
-/// name. Locales that write digits other than 0–9 are left out, because the
-/// number parser only reads ASCII digits (plan §2), and so are old codes
-/// that duplicate a current one.
-List<String> selectableLocales() {
+/// name in [language]. Locales that write digits other than 0–9 are left
+/// out, because the number parser only reads ASCII digits (plan §2), and so
+/// are old codes that duplicate a current one.
+List<String> selectableLocales([String language = 'en']) {
   final locales = [
     for (final e in numberFormatSymbols.entries)
       if (e.value.ZERO_DIGIT == '0' && !deprecatedLocaleAliases.contains(e.key))
         e.key,
   ];
-  final names = {for (final l in locales) l: localeDisplayName(l)};
+  final names = {
+    for (final l in locales) l: localeSortKey(localeDisplayName(l, language)),
+  };
   return locales..sort((a, b) => names[a]!.compareTo(names[b]!));
 }

@@ -1,7 +1,8 @@
 # Andy's Grocery List
 
 An Android grocery and TODO list app that keeps your lists in a plain
-Markdown file. Hungarian-language devices show it as *Andris Bevlistája*.
+Markdown file. It is in English and Hungarian, following the phone's
+language; Hungarian-language devices show it as *Andris Bevlistája*.
 
 Because the data is an ordinary `.md` file that you pick, you can keep it
 in a synced folder (Nextcloud, Syncthing, Google Drive, …), edit it on a
@@ -100,7 +101,8 @@ flutter build appbundle --release
 ## Releasing
 
 1. Raise the version in `pubspec.yaml` (`name+code`; the code must go up).
-2. Add `fastlane/metadata/android/en-US/changelogs/<code>.txt`.
+2. Add `fastlane/metadata/android/en-US/changelogs/<code>.txt`, and its
+   Hungarian translation under `hu/changelogs`.
 3. Commit, then tag the commit `v<name>` (e.g. `v1.0.1`) and push the tag.
 
 F-Droid picks up new `v*` tags and builds them. The store listing (texts,
@@ -113,6 +115,25 @@ written by the launcher icon script below.
 flutter test
 flutter analyze
 ```
+
+### Translations
+
+The app's texts live in `lib/l10n/app_en.arb` (English, the template, with
+notes for translators) and `lib/l10n/app_hu.arb` (Hungarian). After changing
+them, regenerate `lib/l10n/app_localizations*.dart` with:
+
+```sh
+flutter gen-l10n
+```
+
+`flutter pub get`, `flutter run` and `flutter build` regenerate them too. A
+test checks that every English text has a Hungarian translation. The
+Hungarian names of languages and countries in the number format picker are
+in `lib/model/locale_names.dart`, and the launcher label is in
+`android/app/src/main/res/values-hu/strings.xml`.
+
+To add a language, add `lib/l10n/app_<code>.arb` and its store listing
+under `fastlane/metadata/android/<code>`.
 
 ### Launcher icon
 
@@ -130,6 +151,7 @@ Its colours and tile geometry are mirrored in `lib/ui/theme.dart` and
 
 | Path           | Contents                                                  |
 | -------------- | --------------------------------------------------------- |
+| `lib/l10n`     | Translations (`.arb`) and the code generated from them    |
 | `lib/model`    | Document model, Markdown codec, amount and price parsing  |
 | `lib/state`    | Controllers for the document, selection and settings      |
 | `lib/storage`  | Storage Access Framework bridge and saved settings        |

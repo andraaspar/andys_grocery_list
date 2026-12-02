@@ -1,8 +1,8 @@
-/// Readable English names for the locales offered in Settings, such as
-/// `de_CH` → `German (Switzerland)`.
+/// Readable names for the locales offered in Settings, such as
+/// `de_CH` → `German (Switzerland)`, in English or Hungarian.
 library;
 
-const _languages = {
+const _languagesEn = {
   'af': 'Afrikaans',
   'am': 'Amharic',
   'ar': 'Arabic',
@@ -91,7 +91,7 @@ const _languages = {
   'tl': 'Filipino',
 };
 
-const _regions = {
+const _regionsEn = {
   '419': 'Latin America',
   'AR': 'Argentina',
   'AT': 'Austria',
@@ -135,18 +135,178 @@ const _regions = {
   'ZA': 'South Africa',
 };
 
-const _scripts = {'Latn': 'Latin', 'Cyrl': 'Cyrillic', 'Hans': 'Simplified'};
+const _scriptsEn = {'Latn': 'Latin', 'Cyrl': 'Cyrillic', 'Hans': 'Simplified'};
+
+// Hungarian writes language names in lower case; [localeDisplayName]
+// capitalises the first letter.
+const _languagesHu = {
+  'af': 'afrikaans',
+  'am': 'amhara',
+  'ar': 'arab',
+  'az': 'azerbajdzsáni',
+  'be': 'belarusz',
+  'bg': 'bolgár',
+  'bm': 'bambara',
+  'br': 'breton',
+  'bs': 'bosnyák',
+  'ca': 'katalán',
+  'chr': 'cseroki',
+  'cs': 'cseh',
+  'cy': 'walesi',
+  'da': 'dán',
+  'de': 'német',
+  'el': 'görög',
+  'en': 'angol',
+  'es': 'spanyol',
+  'et': 'észt',
+  'eu': 'baszk',
+  'fa': 'perzsa',
+  'fi': 'finn',
+  'fil': 'filippínó',
+  'fr': 'francia',
+  'fur': 'friuli',
+  'ga': 'ír',
+  'gl': 'galiciai',
+  'gsw': 'svájci német',
+  'gu': 'gudzsaráti',
+  'haw': 'hawaii',
+  'he': 'héber',
+  'hi': 'hindi',
+  'hr': 'horvát',
+  'hu': 'magyar',
+  'hy': 'örmény',
+  'id': 'indonéz',
+  'is': 'izlandi',
+  'it': 'olasz',
+  'ja': 'japán',
+  'ka': 'grúz',
+  'kk': 'kazah',
+  'km': 'khmer',
+  'kn': 'kannada',
+  'ko': 'koreai',
+  'ky': 'kirgiz',
+  'ln': 'lingala',
+  'lo': 'lao',
+  'lt': 'litván',
+  'lv': 'lett',
+  'mg': 'malgas',
+  'mk': 'macedón',
+  'ml': 'malajálam',
+  'mn': 'mongol',
+  'ms': 'maláj',
+  'mt': 'máltai',
+  'nb': 'norvég',
+  'nl': 'holland',
+  'nyn': 'nyankole',
+  'or': 'odia',
+  'pa': 'pandzsábi',
+  'pl': 'lengyel',
+  'pt': 'portugál',
+  'ro': 'román',
+  'ru': 'orosz',
+  'si': 'szingaléz',
+  'sk': 'szlovák',
+  'sl': 'szlovén',
+  'sq': 'albán',
+  'sr': 'szerb',
+  'sv': 'svéd',
+  'sw': 'szuahéli',
+  'ta': 'tamil',
+  'te': 'telugu',
+  'th': 'thai',
+  'tr': 'török',
+  'uk': 'ukrán',
+  'ur': 'urdu',
+  'uz': 'üzbég',
+  'vi': 'vietnámi',
+  'zh': 'kínai',
+  'zu': 'zulu',
+  // Old codes, shown under their current names.
+  'in': 'indonéz',
+  'iw': 'héber',
+  'no': 'norvég',
+  'tl': 'filippínó',
+};
+
+const _regionsHu = {
+  '419': 'Latin-Amerika',
+  'AR': 'Argentína',
+  'AT': 'Ausztria',
+  'AU': 'Ausztrália',
+  'BE': 'Belgium',
+  'BR': 'Brazília',
+  'CA': 'Kanada',
+  'CH': 'Svájc',
+  'CN': 'Kína',
+  'CZ': 'Csehország',
+  'DE': 'Németország',
+  'DK': 'Dánia',
+  'DZ': 'Algéria',
+  'ES': 'Spanyolország',
+  'FI': 'Finnország',
+  'FR': 'Franciaország',
+  'GB': 'Egyesült Királyság',
+  'GR': 'Görögország',
+  'HK': 'Hongkong',
+  'HU': 'Magyarország',
+  'IE': 'Írország',
+  'IN': 'India',
+  'IT': 'Olaszország',
+  'JP': 'Japán',
+  'KR': 'Dél-Korea',
+  'MX': 'Mexikó',
+  'MY': 'Malajzia',
+  'NL': 'Hollandia',
+  'NO': 'Norvégia',
+  'NZ': 'Új-Zéland',
+  'PL': 'Lengyelország',
+  'PT': 'Portugália',
+  'RO': 'Románia',
+  'RU': 'Oroszország',
+  'SE': 'Svédország',
+  'SG': 'Szingapúr',
+  'SK': 'Szlovákia',
+  'TW': 'Tajvan',
+  'UA': 'Ukrajna',
+  'US': 'Egyesült Államok',
+  'ZA': 'Dél-afrikai Köztársaság',
+};
+
+const _scriptsHu = {
+  'Latn': 'latin',
+  'Cyrl': 'cirill',
+  'Hans': 'egyszerűsített',
+};
 
 /// Old codes that duplicate a current one in the picker.
 const deprecatedLocaleAliases = {'in', 'iw', 'no', 'no_NO', 'tl'};
 
-/// `de_CH` → `German (Switzerland)`. Unknown parts are shown as they are.
-String localeDisplayName(String locale) {
+/// `de_CH` → `German (Switzerland)`, or with [language] `hu`, `Német
+/// (Svájc)`. Other languages get English names. Unknown parts are shown as
+/// they are.
+String localeDisplayName(String locale, [String language = 'en']) {
+  final hu = language.startsWith('hu');
+  final languages = hu ? _languagesHu : _languagesEn;
+  final regions = hu ? _regionsHu : _regionsEn;
+  final scripts = hu ? _scriptsHu : _scriptsEn;
   final parts = locale.replaceAll('-', '_').split('_');
-  final language = _languages[parts.first.toLowerCase()] ?? parts.first;
+  final name = languages[parts.first.toLowerCase()];
   final details = [
-    for (final p in parts.skip(1))
-      _scripts[p] ?? _regions[p.toUpperCase()] ?? p,
+    for (final p in parts.skip(1)) scripts[p] ?? regions[p.toUpperCase()] ?? p,
   ];
-  return details.isEmpty ? language : '$language (${details.join(', ')})';
+  final first = name == null
+      ? parts.first
+      : name[0].toUpperCase() + name.substring(1);
+  return details.isEmpty ? first : '$first (${details.join(', ')})';
+}
+
+/// Sorts names with accented letters among the plain ones (`Észt` after
+/// `Dán`, not after `Zulu`).
+String localeSortKey(String name) {
+  const plain = {
+    'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ö': 'o', 'ő': 'o', //
+    'ú': 'u', 'ü': 'u', 'ű': 'u',
+  };
+  final lower = name.toLowerCase();
+  return lower.split('').map((c) => plain[c] ?? c).join();
 }

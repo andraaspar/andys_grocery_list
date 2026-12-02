@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'display_options.dart';
 import 'item_row.dart';
 import 'sentinel_controller.dart';
@@ -35,12 +36,10 @@ class ListHeader extends StatelessWidget {
 
   bool get _locked => dragHandle != null || viewMode;
 
-  /// Shown in an unnamed list.
-  static const placeholder = 'Your brand new list';
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final metrics = RowMetrics.of(context);
     final style = theme.textTheme.bodyLarge?.copyWith(
       fontWeight: FontWeight.bold,
@@ -85,7 +84,7 @@ class ListHeader extends StatelessWidget {
                       builder: (context, _) => controller.modelText.isEmpty
                           ? IgnorePointer(
                               child: Text(
-                                placeholder,
+                                l10n.listPlaceholder,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: style?.copyWith(color: theme.hintColor),
@@ -118,24 +117,24 @@ class ListHeader extends StatelessWidget {
                 iconSize: metrics.iconSize,
                 padding: EdgeInsets.zero,
                 style: metrics.buttonStyle,
-                tooltip: 'List actions',
+                tooltip: l10n.listActions,
                 onSelected: onAction,
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: ListAction.reset,
-                    child: Text('Reset'),
+                    child: Text(l10n.resetList),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: ListAction.copy,
-                    child: Text('Copy list'),
+                    child: Text(l10n.copyList),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: ListAction.deleteDone,
-                    child: Text('Delete done'),
+                    child: Text(l10n.deleteDone),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: ListAction.delete,
-                    child: Text('Delete list'),
+                    child: Text(l10n.deleteList),
                   ),
                 ],
               ),

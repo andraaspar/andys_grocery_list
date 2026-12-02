@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
-import '../app_name.dart';
+import '../l10n/l10n.dart';
 import '../model/amounts.dart';
 import '../model/clipboard_format.dart';
 import '../model/operations.dart' show CursorTarget, itemsInOrder;
@@ -232,7 +232,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   void _onReloadedBeforeSave() {
     if (!mounted) return;
-    _showMessage('File changed externally — reloaded');
+    _showMessage(context.l10n.fileReloaded);
   }
 
   void _showMessage(String message, {UndoToken? undo}) {
@@ -593,6 +593,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       (l) => l.id == list.id,
       orElse: () => list,
     );
+    final l10n = context.l10n;
     switch (action) {
       case ListAction.reset:
         final previous = _document.resetList(list.id);
@@ -601,7 +602,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         _pendingUndo = null;
         showMessage(
           ScaffoldMessenger.maybeOf(context),
-          'List reset',
+          l10n.listReset,
           onUndo: () => _document.restoreStates(previous),
         );
       case ListAction.copy:
@@ -609,21 +610,23 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ClipboardData(text: formatList(current, _document.numberContext)),
         );
         if (!mounted) return;
-        _showMessage('List copied');
+        _showMessage(l10n.listCopied);
       case ListAction.deleteDone:
         final n = current.items.where((i) => i.state == ItemState.done).length;
         if (n == 0) {
-          _showMessage('No done items');
+          _showMessage(l10n.noDoneItems);
           return;
         }
         final undo = _document.deleteDone(list.id);
-        _showMessage('Deleted ${_countItems(n)}', undo: undo);
+        _showMessage(l10n.deletedItems(n), undo: undo);
       case ListAction.delete:
         if (!await confirmDeleteList(context, current)) return;
         final undo = _document.deleteList(list.id);
         if (!mounted) return;
         _showMessage(
-          current.name.isEmpty ? 'List deleted' : 'Deleted "${current.name}"',
+          current.name.isEmpty
+              ? l10n.listDeleted
+              : l10n.deletedNamedList(current.name),
           undo: undo,
         );
     }
@@ -643,7 +646,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ClipboardData(text: formatItems(items, _document.numberContext)),
     );
     if (!mounted) return;
-    _showMessage('Copied ${_countItems(items.length)}');
+    _showMessage(context.l10n.copiedItems(items.length));
   }
 
   Future<void> _deleteSelected() async {
@@ -654,22 +657,23 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _selection.clear();
     final undo = _document.deleteItems(ids);
     if (!mounted) return;
-    _showMessage('Deleted ${_countItems(ids.length)}', undo: undo);
+    _showMessage(context.l10n.deletedItems(ids.length), undo: undo);
   }
 
   /// Reorder and Settings, on the normal and the editing bar.
   List<Widget> _pageActions() {
     final openSettings = widget.onOpenSettings;
+    final l10n = context.l10n;
     return [
       IconButton(
         icon: const Icon(Icons.swap_vert),
-        tooltip: 'Reorder',
+        tooltip: l10n.reorder,
         onPressed: _enterReorder,
       ),
       if (openSettings != null)
         IconButton(
           icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
+          tooltip: l10n.settings,
           onPressed: () {
             // Coming back would otherwise put the focus, and the keyboard,
             // back on the field.
@@ -682,6 +686,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   AppBar _buildAppBar() {
     final editing = _editing && !_selection.active && !_reordering && !_viewing;
+    final l10n = context.l10n;
     if (!_selection.active && !_reordering && !editing) {
       return AppBar(
         title: _buildTitle(),
@@ -703,10 +708,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         actionsIconTheme: icons,
         leading: IconButton(
           icon: const Icon(Icons.check),
-          tooltip: 'Done',
+          tooltip: l10n.done,
           onPressed: _reordering ? _leaveReorder : _endEditing,
         ),
-        title: Text(_reordering ? 'Drag to reorder' : 'Editing'),
+        title: Text(_reordering ? l10n.dragToReorder : l10n.editing),
         actions: editing ? _pageActions() : null,
       );
     }
@@ -717,19 +722,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       actionsIconTheme: icons,
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Close',
+        tooltip: l10n.close,
         onPressed: _selection.clear,
       ),
-      title: Text('${_selection.count} selected'),
+      title: Text(l10n.selectedCount(_selection.count)),
       actions: [
         IconButton(
           icon: const Icon(Icons.copy),
-          tooltip: 'Copy',
+          tooltip: l10n.copy,
           onPressed: _copySelected,
         ),
         IconButton(
           icon: const Icon(Icons.delete_outline),
-          tooltip: 'Delete',
+          tooltip: l10n.delete,
           onPressed: _deleteSelected,
         ),
       ],
@@ -739,7 +744,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   /// The file name, with a ▾ when it opens the file switcher.
   Widget _buildTitle() {
     final text = Text(
-      widget.title ?? appName(),
+      widget.title ?? context.l10n.appName,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -747,7 +752,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final onTap = _viewing ? null : widget.onTapTitle;
     if (onTap == null) return text;
     return Tooltip(
-      message: 'Switch file',
+      message: context.l10n.switchFile,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -792,7 +797,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return FloatingActionButton(
       onPressed: _toggleViewMode,
-      tooltip: _viewing ? 'Switch to edit mode' : 'Switch to view mode',
+      tooltip: _viewing
+          ? context.l10n.switchToEditMode
+          : context.l10n.switchToViewMode,
       backgroundColor: _viewing ? states.failed : states.done,
       // The dark theme's state colours are light.
       foregroundColor: dark ? Colors.black : Colors.white,
@@ -1035,7 +1042,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       child: RowMetrics.of(context).iconBox(
         Icon(
           Icons.drag_handle,
-          semanticLabel: drag.isList ? 'Move list' : 'Move item',
+          semanticLabel: drag.isList
+              ? context.l10n.moveList
+              : context.l10n.moveItem,
         ),
       ),
     );
@@ -1072,7 +1081,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             Expanded(
               child: Text(
-                item.text.isEmpty ? ItemRow.placeholder : item.text,
+                item.text.isEmpty ? context.l10n.itemPlaceholder : item.text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: item.text.isEmpty
@@ -1090,7 +1099,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             children: [
               Expanded(
                 child: Text(
-                  list.name.isEmpty ? ListHeader.placeholder : list.name,
+                  list.name.isEmpty ? context.l10n.listPlaceholder : list.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: base.copyWith(
@@ -1100,7 +1109,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ),
               ),
               Text(
-                _countItems(list.items.length),
+                context.l10n.itemCount(list.items.length),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1316,5 +1325,3 @@ class _DragFeedback extends StatelessWidget {
     );
   }
 }
-
-String _countItems(int n) => '$n ${n == 1 ? 'item' : 'items'}';

@@ -1,0 +1,17 @@
+<p>Bevásárló- és teendőlista-alkalmazás, amely a listáidat egy egyszerű Markdown-fájlban tárolja. Mivel az adatok egy általad választott, közönséges <i>.md</i> fájlban vannak, a fájlt szinkronizált mappában tarthatod (Nextcloud, Syncthing, …), számítógépen is szerkesztheted, és az alkalmazás átveszi a változásokat, amikor újra előtérbe kerül, illetve néhány másodpercenként, amíg nyitva van.</p>
+
+<p>Az alkalmazás nem használja az internetet, nincs benne reklám és követés. A listáid az általad választott fájlban maradnak.</p>
+
+<p><b>Funkciók</b></p>
+<ul>
+<li><b>Markdown-tárolás</b>: egy fájlban bármennyi lista elfér. Minden lista egy <i>#</i> címsor, utána a feladatlista tételei (<i>- [ ] Tej</i>).</li>
+<li><b>Három állapot</b>: egy négyzetre koppintva a tétel új → kész → nem sikerült állapotba vált.</li>
+<li><b>Gyors bevitel</b>: az Enter új tételt ad hozzá, üres tételen új listát kezd, a Backspace egy tétel elején a fölötte lévőhöz fűzi a tételt, üres listanévben pedig a listát fűzi a fölötte lévőhöz. Több sort beillesztve egyszerre sok tételt adhatsz hozzá.</li>
+<li><b>Darabszámok és árak</b>: a + gomb növeli a darabszámot (Tej → 2x Tej). Ha egy tétel árral végződik, a kész tételek ára összeadódik a lista alatt, a választott terület számformátumában.</li>
+<li><b>Kijelölés és átrendezés</b>: hosszan nyomva kijelölheted a tételeket; átrendező módban a tételeket és a teljes listákat is áthúzhatod.</li>
+<li><b>Megtekintő mód</b>: a jobb alsó sarokban lévő lakat bevásárlás közben lezárja a listákat: egy tételen bárhová koppintva kipipálhatod, és semmi sem szerkesztődik, törlődik vagy mozdul el véletlenül.</li>
+<li><b>Listaműveletek</b>: lista visszaállítása, másolása vagy törlése; a törlés visszavonható.</li>
+<li><b>Fájlok</b>: meglévő fájl megnyitása vagy új létrehozása a rendszer fájlválasztójával, és váltás a legutóbbi fájlok között a címsorból.</li>
+<li><b>Beállítások</b>: számformátum, térköz, betűméret, valamint világos vagy sötét színek (vagy a telefon beállítása szerint).</li>
+<li><b>Magyar és angol nyelv</b>: az alkalmazás a telefon nyelvét követi.</li>
+</ul>

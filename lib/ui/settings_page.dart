@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../model/amounts.dart';
 import '../model/locale_names.dart';
 import '../state/settings_controller.dart';
@@ -49,24 +50,25 @@ class SettingsPage extends StatelessWidget {
   Future<void> _pickSpacing(BuildContext context) async {
     final picked = await _pickOption(
       context,
-      title: 'Spacing',
+      title: context.l10n.spacing,
       options: Spacing.values,
       current: settings.spacing,
-      label: (s) => Text(s.label),
+      label: (s) => Text(s.label(context.l10n)),
     );
     if (picked != null) await settings.setSpacing(picked);
   }
 
   Future<void> _pickFontSize(BuildContext context) async {
     final style = Theme.of(context).textTheme.bodyLarge!;
+    final l10n = context.l10n;
     final picked = await _pickOption(
       context,
-      title: 'Text size',
+      title: l10n.textSize,
       options: FontSize.values,
       current: settings.fontSize,
       // Each shown at its own size, relative to the current one.
       label: (f) => Text(
-        f.label,
+        f.label(l10n),
         style: style.copyWith(
           fontSize: style.fontSize! * f.factor / settings.fontSize.factor,
         ),
@@ -78,18 +80,20 @@ class SettingsPage extends StatelessWidget {
   Future<void> _pickColorMode(BuildContext context) async {
     final picked = await _pickOption(
       context,
-      title: 'Colors',
+      title: context.l10n.colors,
       options: ColorMode.values,
       current: settings.colorMode,
-      label: (c) => Text(c.label),
+      label: (c) => Text(c.label(context.l10n)),
     );
     if (picked != null) await settings.setColorMode(picked);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final language = l10n.localeName;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settings)),
       bottomNavigationBar: const NavigationBarBacking(),
       body: ListenableBuilder(
         listenable: settings,
@@ -99,41 +103,41 @@ class SettingsPage extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.description_outlined),
-                title: const Text('File'),
+                title: Text(l10n.file),
                 subtitle: Text(
-                  fileUri == null ? 'No file' : fileDisplayName(fileUri!),
+                  fileUri == null ? l10n.noFile : fileDisplayName(fileUri!),
                 ),
                 trailing: TextButton(
                   onPressed: () => _changeFile(context),
-                  child: const Text('Change file'),
+                  child: Text(l10n.changeFile),
                 ),
                 onTap: () => _changeFile(context),
               ),
               ListTile(
                 leading: const Icon(Icons.language),
-                title: const Text('Number format'),
+                title: Text(l10n.numberFormat),
                 subtitle: Text(
-                  '${override == null ? systemDefaultLabel(settings.systemLocale) : localeDisplayName(override)}'
+                  '${override == null ? systemDefaultLabel(l10n, settings.systemLocale) : localeDisplayName(override, language)}'
                   ' · ${sampleNumber(settings.effectiveLocale)}',
                 ),
                 onTap: () => _pickLocale(context),
               ),
               ListTile(
                 leading: const Icon(Icons.format_line_spacing),
-                title: const Text('Spacing'),
-                subtitle: Text(settings.spacing.label),
+                title: Text(l10n.spacing),
+                subtitle: Text(settings.spacing.label(l10n)),
                 onTap: () => _pickSpacing(context),
               ),
               ListTile(
                 leading: const Icon(Icons.format_size),
-                title: const Text('Text size'),
-                subtitle: Text(settings.fontSize.label),
+                title: Text(l10n.textSize),
+                subtitle: Text(settings.fontSize.label(l10n)),
                 onTap: () => _pickFontSize(context),
               ),
               ListTile(
                 leading: const Icon(Icons.contrast),
-                title: const Text('Colors'),
-                subtitle: Text(settings.colorMode.label),
+                title: Text(l10n.colors),
+                subtitle: Text(settings.colorMode.label(l10n)),
                 onTap: () => _pickColorMode(context),
               ),
             ],
@@ -168,8 +172,8 @@ Future<T?> _pickOption<T>(
   ),
 );
 
-String systemDefaultLabel(String systemLocale) =>
-    'Same as phone (${localeDisplayName(systemLocale)})';
+String systemDefaultLabel(AppLocalizations l10n, String systemLocale) =>
+    l10n.sameAsPhoneLocale(localeDisplayName(systemLocale, l10n.localeName));
 
 /// A sample total in [locale], showing its separators.
 String sampleNumber(String locale) =>
@@ -198,7 +202,8 @@ class LocalePickerPage extends StatefulWidget {
 }
 
 class _LocalePickerPageState extends State<LocalePickerPage> {
-  static final _all = selectableLocales();
+  /// The selectable locales, sorted for each language they're shown in.
+  static final _sorted = <String, List<String>>{};
   final _search = TextEditingController();
 
   @override
@@ -207,18 +212,27 @@ class _LocalePickerPageState extends State<LocalePickerPage> {
     super.dispose();
   }
 
-  /// Matches the readable name, or the code (`de_CH`, `de-CH`).
+  /// Matches the readable name, the English one, or the code (`de_CH`,
+  /// `de-CH`).
   bool _matches(String name, [String? code]) {
     final q = _search.text.trim().toLowerCase();
     if (q.isEmpty || name.toLowerCase().contains(q)) return true;
-    return code != null && code.toLowerCase().contains(q.replaceAll('-', '_'));
+    if (code == null) return false;
+    return localeDisplayName(code).toLowerCase().contains(q) ||
+        code.toLowerCase().contains(q.replaceAll('-', '_'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final systemLabel = systemDefaultLabel(widget.systemLocale);
-    final locales = _all
-        .where((l) => _matches(localeDisplayName(l), l))
+    final l10n = context.l10n;
+    final language = l10n.localeName;
+    final systemLabel = systemDefaultLabel(l10n, widget.systemLocale);
+    final all = _sorted.putIfAbsent(
+      language,
+      () => selectableLocales(language),
+    );
+    final locales = all
+        .where((l) => _matches(localeDisplayName(l, language), l))
         .toList();
     final showSystem = _matches(systemLabel);
     return Scaffold(
@@ -227,8 +241,8 @@ class _LocalePickerPageState extends State<LocalePickerPage> {
         title: TextField(
           controller: _search,
           autofocus: false,
-          decoration: const InputDecoration(
-            hintText: 'Search languages and countries',
+          decoration: InputDecoration(
+            hintText: l10n.searchLocales,
             border: InputBorder.none,
           ),
           onChanged: (_) => setState(() {}),
@@ -237,7 +251,7 @@ class _LocalePickerPageState extends State<LocalePickerPage> {
           if (_search.text.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.clear),
-              tooltip: 'Clear',
+              tooltip: l10n.clearSearch,
               onPressed: () => setState(_search.clear),
             ),
         ],
@@ -255,7 +269,7 @@ class _LocalePickerPageState extends State<LocalePickerPage> {
           }
           final locale = locales[index - (showSystem ? 1 : 0)];
           return _tile(
-            title: localeDisplayName(locale),
+            title: localeDisplayName(locale, language),
             sample: sampleNumber(locale),
             selected: widget.current == locale,
             choice: _LocaleChoice(locale),

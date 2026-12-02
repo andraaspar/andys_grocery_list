@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../model/todo_document.dart';
 import 'display_options.dart';
 import 'failed_box_icon.dart';
@@ -58,9 +59,6 @@ class ItemRow extends StatelessWidget {
   /// edges, in line with the list names and the app title.
   static const edgePadding = 8.0;
 
-  /// Shown in an empty item.
-  static const placeholder = 'Something';
-
   static Widget iconFor(ItemState state) => switch (state) {
     ItemState.newItem => const Icon(Icons.check_box_outline_blank),
     ItemState.done => const Icon(Icons.check_box),
@@ -70,6 +68,7 @@ class ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final states = StateColors.of(context);
     final metrics = RowMetrics.of(context);
     final base = theme.textTheme.bodyLarge!;
@@ -91,9 +90,9 @@ class ItemRow extends StatelessWidget {
             ItemState.failed => states.failed,
           },
           tooltip: switch (item.state) {
-            ItemState.newItem => 'New',
-            ItemState.done => 'Done',
-            ItemState.failed => 'Failed',
+            ItemState.newItem => l10n.stateNew,
+            ItemState.done => l10n.stateDone,
+            ItemState.failed => l10n.stateFailed,
           },
           onPressed: selectionMode ? onToggleSelection : onCycleState,
           onLongPress: _locked ? null : onLongPressIcon,
@@ -136,7 +135,7 @@ class ItemRow extends StatelessWidget {
                     builder: (context, _) => controller.modelText.isEmpty
                         ? IgnorePointer(
                             child: Text(
-                              placeholder,
+                              l10n.itemPlaceholder,
                               style: base.copyWith(color: theme.hintColor),
                             ),
                           )
@@ -156,7 +155,7 @@ class ItemRow extends StatelessWidget {
               selected ? Icons.check_circle : Icons.radio_button_unchecked,
             ),
             color: selected ? theme.colorScheme.primary : null,
-            tooltip: selected ? 'Deselect' : 'Select',
+            tooltip: selected ? l10n.deselect : l10n.select,
             onPressed: onToggleSelection,
           )
         else if (viewMode)
@@ -172,7 +171,7 @@ class ItemRow extends StatelessWidget {
           IconButton(
             style: metrics.buttonStyle,
             icon: const Icon(Icons.add),
-            tooltip: 'Add one',
+            tooltip: l10n.addOne,
             onPressed: onIncrement,
             onLongPress: onLongPressIcon,
           ),

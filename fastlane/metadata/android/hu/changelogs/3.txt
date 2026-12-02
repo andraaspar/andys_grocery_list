@@ -1,0 +1,5 @@
+- Megtekintő mód: a jobb alsó sarokban lévő lakat bevásárlás közben lezárja a listákat. Egy tételen bárhová koppintva válthatod az állapotát, és semmi sem szerkesztődik, törlődik vagy mozdul el véletlenül.
+- Szerkesztő mód: gépelés közben a címsorban a ✓ gombbal fejezheted be a szerkesztést.
+- Egy tételt bárhol hosszan nyomva kijelölhetsz.
+- Üres listanévben a Backspace a fölötte lévőhöz fűzi a listát, vagy törli, ha nincs benne tétel.
+- Beállítások: világos vagy sötét színek, vagy a telefon beállítása szerint.

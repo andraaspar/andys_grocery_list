@@ -1,0 +1,1 @@
+Bevásárló- és teendőlisták egy általad választott, egyszerű Markdown-fájlban
