@@ -47,6 +47,26 @@ class SettingsPage extends StatelessWidget {
     if (picked != null) await settings.setLocaleOverride(picked.locale);
   }
 
+  Future<void> _pickLanguage(BuildContext context) async {
+    final l10n = context.l10n;
+    final picked = await _pickOption(
+      context,
+      title: l10n.language,
+      options: [
+        const _LocaleChoice(null),
+        for (final l in AppLocalizations.supportedLocales)
+          _LocaleChoice(l.languageCode),
+      ],
+      current: _LocaleChoice(settings.languageOverride),
+      label: (c) => Text(
+        c.locale == null
+            ? systemLanguageLabel(l10n, settings.systemLanguage)
+            : languageName(c.locale!),
+      ),
+    );
+    if (picked != null) await settings.setLanguageOverride(picked.locale);
+  }
+
   Future<void> _pickSpacing(BuildContext context) async {
     final picked = await _pickOption(
       context,
@@ -114,7 +134,17 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => _changeFile(context),
               ),
               ListTile(
-                leading: const Icon(Icons.language),
+                leading: const Icon(Icons.translate),
+                title: Text(l10n.language),
+                subtitle: Text(
+                  settings.languageOverride == null
+                      ? systemLanguageLabel(l10n, settings.systemLanguage)
+                      : languageName(settings.languageOverride!),
+                ),
+                onTap: () => _pickLanguage(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.numbers),
                 title: Text(l10n.numberFormat),
                 subtitle: Text(
                   '${override == null ? systemDefaultLabel(l10n, settings.systemLocale) : localeDisplayName(override, language)}'
@@ -172,6 +202,14 @@ Future<T?> _pickOption<T>(
   ),
 );
 
+/// A language's name in that language, such as `Magyar` for `hu`.
+String languageName(String languageCode) =>
+    appStrings(Locale(languageCode)).languageName;
+
+/// "Same as phone (English)", in [l10n]'s language.
+String systemLanguageLabel(AppLocalizations l10n, Locale systemLanguage) =>
+    l10n.sameAsPhoneLocale(languageName(systemLanguage.languageCode));
+
 String systemDefaultLabel(AppLocalizations l10n, String systemLocale) =>
     l10n.sameAsPhoneLocale(localeDisplayName(systemLocale, l10n.localeName));
 
@@ -183,6 +221,13 @@ String sampleNumber(String locale) =>
 class _LocaleChoice {
   const _LocaleChoice(this.locale);
   final String? locale;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _LocaleChoice && other.locale == locale;
+
+  @override
+  int get hashCode => locale.hashCode;
 }
 
 /// A searchable list of locales, with the system default first.

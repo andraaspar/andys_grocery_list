@@ -316,6 +316,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get language => 'Language';
+
+  @override
+  String get languageName => 'English';
+
+  @override
   String get searchLocales => 'Search languages and countries';
 
   @override

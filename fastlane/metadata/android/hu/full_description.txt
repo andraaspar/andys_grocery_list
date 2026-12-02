@@ -13,5 +13,5 @@
 <li><b>Listaműveletek</b>: lista visszaállítása, másolása vagy törlése; a törlés visszavonható.</li>
 <li><b>Fájlok</b>: meglévő fájl megnyitása vagy új létrehozása a rendszer fájlválasztójával, és váltás a legutóbbi fájlok között a címsorból.</li>
 <li><b>Beállítások</b>: számformátum, térköz, betűméret, valamint világos vagy sötét színek (vagy a telefon beállítása szerint).</li>
-<li><b>Magyar és angol nyelv</b>: az alkalmazás a telefon nyelvét követi.</li>
+<li><b>Magyar és angol nyelv</b>: az alkalmazás a telefon nyelvét követi, vagy a beállításokban választhatsz nyelvet.</li>
 </ul>

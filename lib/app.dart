@@ -40,8 +40,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   DocumentStorage get _storage => widget.storage;
 
-  /// The language the app is shown in, from the phone's languages.
+  /// The language the app is shown in: the one chosen in Settings, or else
+  /// from the phone's languages.
   Locale get _uiLocale =>
+      _settingsController?.language ??
       appLocale(WidgetsBinding.instance.platformDispatcher.locales);
 
   /// The app's texts, for messages made outside the widget tree.
@@ -81,7 +83,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _settingsController?.effectiveLocale ??
       WidgetsBinding.instance.platformDispatcher.locale.toString();
 
-  /// Locale, spacing or text size changed.
+  /// Language, locale, spacing, text size or colours changed.
   void _onSettingsChanged() {
     _document?.setLocale(_locale);
     setState(() {});

@@ -12,5 +12,5 @@
 <li><b>View mode</b>: the lock button at the bottom right locks the lists while you shop: tap anywhere on an item to tick it off, with no editing, deleting or moving by accident.</li>
 <li><b>List actions</b>: reset, copy or delete a list; deletes can be undone.</li>
 <li><b>Files</b>: open an existing file or create a new one through the system file picker, and switch between recently used files from the title bar.</li>
-<li><b>Settings</b>: number format locale, spacing, text size, and light or dark colors (or follow the system).</li>
+<li><b>Settings</b>: language (English or Hungarian), number format locale, spacing, text size, and light or dark colors (or follow the system).</li>
 </ul>

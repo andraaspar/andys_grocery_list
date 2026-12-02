@@ -133,9 +133,12 @@
   "sameAsPhone": "Same as phone",
   "sameAsPhoneLocale": "Same as phone ({locale})",
   "@sameAsPhoneLocale": {
-    "description": "The number format that follows the phone's language and region.",
+    "description": "The app language or number format that follows the phone's. The placeholder is a language, or a language and region.",
     "placeholders": {"locale": {"type": "String", "example": "English (United States)"}}
   },
+  "language": "Language",
+  "languageName": "English",
+  "@languageName": {"description": "This language's name in itself, offered in the Language setting: Magyar, Deutsch, …"},
   "searchLocales": "Search languages and countries",
   "clearSearch": "Clear",
   "spacingDense": "Dense",

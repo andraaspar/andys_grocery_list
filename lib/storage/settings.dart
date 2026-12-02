@@ -11,6 +11,7 @@ class Settings {
 
   static const _fileUriKey = 'fileUri';
   static const _localeKey = 'locale';
+  static const _languageKey = 'language';
   static const _scrollKeyPrefix = 'scroll:';
   static const _recentFilesKey = 'recentFiles';
   static const _helpExpandedKey = 'helpExpanded';
@@ -72,6 +73,14 @@ class Settings {
 
   Future<void> setColorMode(String name) =>
       _prefs.setString(_colorModeKey, name);
+
+  /// The app language chosen in Settings, such as `hu`. Null: follow the
+  /// system.
+  String? get language => _prefs.getString(_languageKey);
+
+  Future<void> setLanguage(String? language) => language == null
+      ? _prefs.remove(_languageKey)
+      : _prefs.setString(_languageKey, language);
 
   /// The locale chosen in Settings, such as `de_DE`. Null: follow the
   /// system (plan §7).

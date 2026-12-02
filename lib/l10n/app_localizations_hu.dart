@@ -287,6 +287,12 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get language => 'Nyelv';
+
+  @override
+  String get languageName => 'Magyar';
+
+  @override
   String get searchLocales => 'Nyelvek és országok keresése';
 
   @override

@@ -1,8 +1,9 @@
 # Andy's Grocery List
 
 An Android grocery and TODO list app that keeps your lists in a plain
-Markdown file. It is in English and Hungarian, following the phone's
-language; Hungarian-language devices show it as *Andris Bevlistája*.
+Markdown file. It is in English and Hungarian: it follows the phone's
+language unless one is chosen in Settings. In Hungarian it is called
+*Andris Bevlistája*.
 
 Because the data is an ordinary `.md` file that you pick, you can keep it
 in a synced folder (Nextcloud, Syncthing, Google Drive, …), edit it on a
@@ -40,8 +41,8 @@ foreground and every few seconds while it is open.
 - **List actions** – reset, copy or delete a list; deletes can be undone.
 - **Files** – open an existing file or create a new one through the system
   file picker, and switch between recently used files from the title bar.
-- **Settings** – number format locale, spacing, text size, and light or dark
-  colours (or follow the system).
+- **Settings** – language (English or Hungarian), number format locale,
+  spacing, text size, and light or dark colours (or follow the system).
 
 ## Building
 
@@ -133,7 +134,8 @@ in `lib/model/locale_names.dart`, and the launcher label is in
 `android/app/src/main/res/values-hu/strings.xml`.
 
 To add a language, add `lib/l10n/app_<code>.arb` and its store listing
-under `fastlane/metadata/android/<code>`.
+under `fastlane/metadata/android/<code>`. It shows up in the Language
+setting under its `languageName`.
 
 ### Launcher icon
 

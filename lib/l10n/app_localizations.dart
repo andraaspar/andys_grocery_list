@@ -578,11 +578,23 @@ abstract class AppLocalizations {
   /// **'Same as phone'**
   String get sameAsPhone;
 
-  /// The number format that follows the phone's language and region.
+  /// The app language or number format that follows the phone's. The placeholder is a language, or a language and region.
   ///
   /// In en, this message translates to:
   /// **'Same as phone ({locale})'**
   String sameAsPhoneLocale(String locale);
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// This language's name in itself, offered in the Language setting: Magyar, Deutsch, …
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageName;
 
   /// No description provided for @searchLocales.
   ///

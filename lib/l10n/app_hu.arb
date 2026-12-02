@@ -93,6 +93,8 @@
   "colors": "Színek",
   "sameAsPhone": "Mint a telefonon",
   "sameAsPhoneLocale": "Mint a telefonon ({locale})",
+  "language": "Nyelv",
+  "languageName": "Magyar",
   "searchLocales": "Nyelvek és országok keresése",
   "clearSearch": "Keresés törlése",
   "spacingDense": "Sűrű",

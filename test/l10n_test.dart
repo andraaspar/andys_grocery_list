@@ -41,6 +41,67 @@ void main() {
     expect(appStrings(const Locale('en')).appName, "Andy's Grocery List");
   });
 
+  group('the Language setting', () {
+    testWidgets('switches the app to Hungarian and back', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      SharedPreferences.setMockInitialValues({'fileUri': uri});
+      final storage = FakeStorage({uri: '# Groceries\n- [ ] Milk\n'});
+      await tester.pumpWidget(App(storage: storage));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Same as phone (English)'), findsOneWidget);
+      await tester.tap(find.text('Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Magyar'));
+      await tester.pumpAndSettle();
+
+      // The settings page is in Hungarian at once.
+      expect(find.text('Beállítások'), findsOneWidget);
+      expect(find.text('Nyelv'), findsOneWidget);
+      expect(find.text('Magyar'), findsOneWidget);
+
+      // Back to following the phone.
+      await tester.tap(find.text('Nyelv'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mint a telefonon (English)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Same as phone (English)'), findsOneWidget);
+    });
+
+    testWidgets('is kept, and wins over the phone language', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('hu', 'HU')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      SharedPreferences.setMockInitialValues({
+        'fileUri': uri,
+        'language': 'en',
+      });
+      final storage = FakeStorage({uri: '# Groceries\n- [ ] \n'});
+      await tester.pumpWidget(App(storage: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Something'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
+    });
+
+    testWidgets('ignores a language the app does not have', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('hu', 'HU')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      SharedPreferences.setMockInitialValues({
+        'fileUri': uri,
+        'language': 'xx',
+      });
+      final storage = FakeStorage({uri: '# Bevásárlás\n- [ ] \n'});
+      await tester.pumpWidget(App(storage: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Valami'), findsOneWidget);
+    });
+  });
+
   group('on a Hungarian phone', () {
     void setHungarian(WidgetTester tester) {
       tester.platformDispatcher.localesTestValue = const [Locale('hu', 'HU')];
