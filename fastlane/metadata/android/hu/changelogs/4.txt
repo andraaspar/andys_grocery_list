@@ -1,0 +1,2 @@
+- Az alkalmazás mostantól magyarul is használható. A telefon nyelvét követi, vagy a Beállítások → Nyelv menüben választhatsz.
+- Magyarul a számformátum-választóban a nyelvek és országok neve is magyar.

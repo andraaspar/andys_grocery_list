@@ -1,0 +1,2 @@
+- The app is now in Hungarian as well as English. It follows the phone's language, or choose one in Settings → Language.
+- In Hungarian, the number format picker names languages and countries in Hungarian.
